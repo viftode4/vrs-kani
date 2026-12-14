@@ -10,6 +10,10 @@ jobs:
       - name: kani one harness
         shell: bash
         run: |
-          set -o pipefail
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          scripts/run-kani.sh --run verify-std --kani-args --harness check_vecdeque_push_pop_wrap 2>&1 | tee kani.log | tail -80; grep -E "VERIFICATION|SATISFIED|UNSATISFIABLE" kani.log
+          sudo swapoff -a; sudo fallocate -l 24G /swapf && sudo chmod 600 /swapf && sudo mkswap /swapf >/dev/null && sudo swapon /swapf
+          free -g; nproc
+          (while sleep 120; do echo "== $(date -u +%T) mem: $(free -m | awk '/Mem/{print $3"M"}') swap: $(free -m | awk '/Swap/{print $3"M"}')"; tail -c 300 kani.log; echo; done) &
+          scripts/run-kani.sh --run verify-std --kani-args --harness check_vecdeque_push_pop_wrap > kani.log 2>&1; rc=$?
+          echo rc=$rc; tail -40 kani.log; grep -E "VERIFICATION|SATISFIED|UNSATISFIABLE" kani.log
+          exit $rc
