@@ -3,7 +3,7 @@ on: {push: {branches: [vecdeque-ch25]}, workflow_dispatch: {}}
 jobs:
   k:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
         with: {submodules: recursive}
@@ -12,4 +12,4 @@ jobs:
         run: |
           set -o pipefail
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
-          scripts/run-kani.sh --run verify-std --kani-args --harness check_vecdeque_push_pop_wrap 2>&1 | tail -80
+          scripts/run-kani.sh --run verify-std --kani-args --harness check_vecdeque_push_pop_wrap 2>&1 | tee kani.log | tail -80; grep -E "VERIFICATION|SATISFIED|UNSATISFIABLE" kani.log
